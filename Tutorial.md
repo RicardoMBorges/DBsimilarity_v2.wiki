@@ -51,8 +51,25 @@ Filter = "Approved_drugs_small_NP_smiles"
 df_ChEMBL = pd.read_csv(Filter+".csv")
 os.chdir(current_directory)
 print(f"Number of compounds from CHEMBL: {df_ChEMBL.shape}")
-```
 
+# Filter row for empty cells
+print(f"Size of the dataframe before filter empty cells: {df_ChEMBL.shape}.")
+df_ChEMBL["SMILES"].replace('',numpy.nan,inplace=True)
+df_ChEMBL.dropna(subset="SMILES", inplace=True)
+# Remove duplicate rows based on the "SMILES" column
+df_ChEMBL.drop_duplicates(subset=["SMILES"], inplace=True)
+print(f"Size of the dataframe after filter empty and duplicated cells: {df_ChEMBL.shape}.")
+
+m22 = []
+for mol in df_ChEMBL['SMILES']: # for-loop in every row to use the 'smiles' entrees 
+    m2 = Chem.MolToInchiKey(Chem.MolFromSmiles(mol)) # produce the INCHIKEY formula
+    m22.append(m2) # create a list of INCHIKEY formula 
+df_ChEMBL['InchiKey'] = m22
+
+df_ChEMBL.to_csv('Approved_drugs_small_NP_smiles.csv', sep=";",index=False)
+print(f"A new CSV file was saved for indexing data from Approved_drugs_small_NP_smiles.")
+```
+Tip: 
 ```
 %cd .. # This will navigate to the upper directory 
 ```
