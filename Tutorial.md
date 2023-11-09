@@ -28,6 +28,7 @@ Project = last_folder
 Users have 2 main situations:
 1. Work with a unique list of compounds
 * This would be the case for a visualization of the chemical space of a list of structures.
+* The reason why the InCHI Key is added here is because of the uniqueness of InCHI Key
 ```# Read the list of compounds to test
 Target = Project
 
@@ -232,7 +233,33 @@ print(f"A new CSV file was saved with all the structures in both databases with 
 ```
 
 
-
+### Creating useful file for third-party tools
+* NPClassifier: https://pubs.acs.org/doi/10.1021/acs.jnatprod.1c00399
+```
+# Constructing the .csv file to be submitted to NPClassifier 
+df_NPclassifier0 = merged_df[["InchiKey","SMILES"]]
+df_NPclassifier0.to_csv(Project + '_for_NPClassifier.csv', index = False)
 ```
 
+* Compound annotation (Level MS1) on MZMine (https://www.nature.com/articles/s41587-023-01690-2)
 ```
+# Create the Custom database for MZMine MS1 match
+df_MZmine = datafile2[['MolWeight+1H','MolFormula','lotus_id']]
+df_MZmine['Retention Time'] = 0
+df_MZmine['ID'] = range(1, len(df_MZmine) + 1)
+# ATTENTION - get the expected positive m/z ([M+H]+) when used for positive mode, and the opposite for negative mode
+df_MZmine2 = df_MZmine[['ID','MolWeight+1H','Retention Time','lotus_id','MolFormula']]
+df_MZmine2 = df_MZmine2.rename(columns={'MolWeight+1H': 'm/z', 'lotus_id': 'identity', 'MolFormula': 'Formula'})
+
+df_MZmine2.to_csv(Project + '_MZMine_CustomeDB_POS.csv',index=False)
+```
+
+* Compound annotation on NMRfilter (https://pubs.rsc.org/en/content/articlelanding/2019/FD/C8FD00227D  https://link.springer.com/article/10.1007/s11306-020-01748-1)
+```
+# Create the Candidate structures file for the NMRfilter
+df_NMRfilter= datafile2[['lotus_id','SMILES']]
+
+df_NMRfilter = df_NMRfilter.rename(columns={'lotus_id': 'Mol_ID'})
+df_NMRfilter.to_csv('candidates.csv', sep=";",index=False)
+```
+
