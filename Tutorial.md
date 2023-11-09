@@ -453,6 +453,7 @@ plt.savefig('Word_Cloud_for_Species_with_compounds_similar_to_the_ChEMBL.png', d
 plt.show()
 ```
 Example:
+
 ![F-BfPaMXwAA2NOU](https://github.com/RicardoMBorges/DBsimilarity_v2/assets/15653685/4d940fd1-13f7-4a92-8e6f-f3a338ef351a)
 
 
