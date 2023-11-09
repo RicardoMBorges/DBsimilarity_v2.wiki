@@ -396,8 +396,9 @@ plt.title('Word Cloud for EFO Terms')
 plt.savefig('Word_Cloud_for_EFO_Terms_for_SIMILAR_Drugs.png', dpi=300)
 plt.show()
 
-
 ```
+Example:
+![Untitled](https://github.com/RicardoMBorges/DBsimilarity_v2/assets/15653685/4b0c5df0-8977-4008-b1ae-47bd14facec2)
 
 
 
