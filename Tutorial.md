@@ -94,7 +94,7 @@ print(f"A new CSV file was saved for indexing InchiKey structures to compound na
 ```
 
 ### Combine different lists of compounds
-* This part only needs to be done if the user is working with 2 lists of compounds where they will be combined and compared (situation #2)
+* The next cell only needs to be done if the user is working with 2 lists of compounds where they will be combined and compared (situation #2)
 ```
 def merge_dataframes(df_list, key_column):
     # Merge the dataframes using pivot_table
@@ -119,9 +119,58 @@ print(f"How many compounds can be promptly identified as compounds of interest (
 ```
 
 
+### Define Compounds of Interest as compounds that appear to be part of both lists of compounds
+* The next cell only needs to be done if the user is working with 2 lists of compounds where they will be combined and compared (situation #2)
+* This can promptly help with bioactivity dereplication
 
 ```
+df_Interest = merged_df.loc[merged_df['additional_column_1'] & merged_df['additional_column_2'] == 1]
+print(f"How many compounds can be promptly identified as compounds of interest (co-occurring in both databases): {df_Interest.shape[0]}")
+```
 
+### Adding information on Drug Indications according to ChEMBL
+* Users might want to add information that was not directly filtered from ChEMBL.
+* This can help add value to a given sample/taxon
+
+```
+%cd ../../Structure_Similarity_Chemoinformatics-main/CHEMBL
+Drug_indication = pd.read_csv("drug_indication_072023_phase2up_smallmolecules.csv", sep=";")
+print(f"Number of Drug Indications from CHEMBL: {Drug_indication.shape[0]}")
+os.chdir(current_directory)
+```
+
+
+### Add Drug Indication information to the list of Compounds of Interest 
+```
+# Merge the DataFrames based on 'molecule_chembl_id' column
+Efo_Terms = Drug_indication.merge(df_Interest, on='molecule_chembl_id', how='inner')
+
+Efo_Compounds = Efo_Terms[["molecule_chembl_id","EFO Terms","Parent Molecule Name","Np Likeness Score","Max Phase for Indication","InchiKey"]]
+Efo_Compounds.to_csv('Drug_indications_for_coocurring_compounds.csv', sep=";",index=False)
+print(f"A new CSV file is saved for the drug indications of those compounds ({df_Interest.shape}) that co-occur in both databases.")
+```
+
+
+### Plot a Word Cloud for the Drug Indications based on the Compounds of Interest
+* This can promptly help with bioactivity dereplication
+```
+from collections import Counter
+
+# Filter out None values from 'efo_term' column
+Efo_Compounds = Efo_Compounds.dropna(subset=['EFO Terms'])
+
+# Count the occurrences of each string in 'efo_terms' column
+efo_counts = Counter(Efo_Compounds['EFO Terms'])
+
+# Word Cloud for 'efo_term'
+plt.figure(figsize=(10, 6))
+wordcloud = WordCloud(width=800, height=400, background_color='white').generate_from_frequencies(efo_counts)
+plt.imshow(wordcloud, interpolation='bilinear')
+plt.axis('off')
+plt.title('Word Cloud for EFO Terms')
+# Save the image with high resolution
+plt.savefig('Word_Cloud_for_EFO_Terms_for_Cooccurring_Drugs.png', dpi=300)
+plt.show()
 ```
 
 
