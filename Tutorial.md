@@ -402,10 +402,58 @@ Example:
 
 
 
-
+### Searcing for the interesting species/taxon from the compound similarity routine.
+* The taxon information is originally present on the target list of compounds (as a columns "Unordered_taxonomy") and it needs to be added to the network matrix 
+* The content of the column "Unordered_taxonomy" must be separated into different columns for each taxon
+* Then, only species names are kept, excluding the genus which would add up the information for each species under it.
 ```
+# Merge for 'SOURCE' column
+merged_source = pd.merge(links_filtered, merged_df[[
+    "InchiKey","DOI","Unordered_taxonomy"]]
+                         , left_on='SOURCE', right_on='InchiKey', how='left')
+# Merge for 'TARGET' column
+merged_target = pd.merge(links_filtered, merged_df[[
+    "InchiKey","DOI","Unordered_taxonomy"]]
+                         , left_on='TARGET', right_on='InchiKey', how='left')
 
+# Combine the results using logical OR
+combined_merged = merged_source.combine_first(merged_target)
+combined_merged.to_csv(f"{Project}_filtered_links_Target_0.85-2_tax.csv", sep=";")
+
+# Remove duplicate rows based on the "InchiKey" column
+combined_merged2 = combined_merged.drop_duplicates(subset=["InchiKey"])
+
+# create a new dataframe with dummy variables for each unique value in the Unordered_taxonomy column
+df_taxon = combined_merged2['Unordered_taxonomy'].str.get_dummies(sep=',')
+
+# join the new dataframe with the original dataframe
+#df_taxon = filtered_combined_merged2.join(df_taxon0)
+
+# write the new dataframe to a new CSV file
+df_taxon.to_csv('datafile_taxon.csv', index=False, sep=";")
+
+# Convert the counts to a dictionary for the WordCloud
+sums = df_taxon.sum()
+wordcloud_dict = sums.to_dict()
+
+# Filter out words with only one string
+wordcloud_dict = {word: count for word, count in wordcloud_dict.items() if len(word.split()) > 1}
+
+# Generate the word cloud
+wordcloud = WordCloud(width=800, height=400, background_color='white').generate_from_frequencies(wordcloud_dict)
+
+# Display the word cloud
+plt.figure(figsize=(10, 5))
+plt.imshow(wordcloud, interpolation='bilinear')
+plt.axis('off')
+plt.title('Species/Taxon Word Cloud')
+plt.show()
+# Save the image with high resolution
+plt.savefig('Word_Cloud_for_Species_with_compounds_similar_to_the_ChEMBL.png', dpi=300)
+plt.show()
 ```
+Example:
+![Untitled](https://github.com/RicardoMBorges/DBsimilarity_v2/assets/15653685/21be7b58-69d1-407e-b0ba-284b72b440c4)
 
 
 
