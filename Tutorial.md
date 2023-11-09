@@ -174,9 +174,61 @@ plt.show()
 ```
 
 
+### Adding Basic Chemical Information
+* Users might want to add information to their database by including some basic molecular descriptors:
+   * SlogP
+   * Molecular Weight
+   * Molecular Weight-1.007824 (for the [M-H]-)
+   * Molecular Weight+1.007824 (for the [M+H]+)
+   * Molecular Weight+22.98977 (for the [M+Na]+)
+   * Molecular Weight+38.96370 (for the [M+K]+)
+   * InCHI
+   * InCHI key (this was done before)
+
 
 ```
+# How to get INCHI, INCHIKey, and Exact Mass (molecular weigth) from a series of SMILES
+mform = []
+mw2 = []
+mw_pH2 = []
+mw_pNa2 = []
+mw_pK2 = []
+mw_nH2 = []
+m11 = []
 
+for mol in merged_df['SMILES']: # for-loop in every row to use the 'smiles' entrees 
+    mform1 =  CalcMolFormula(Chem.MolFromSmiles(mol)) # calculate the exact molecular weigth 
+    mform.append(mform1) # create a list of exact molecular weigth 
+    
+    mw = Descriptors.ExactMolWt(Chem.MolFromSmiles(mol)) # calculate the exact molecular weigth 
+    mw2.append(mw) # create a list of exact molecular weigth 
+      
+    mw_nH = Descriptors.ExactMolWt(Chem.MolFromSmiles(mol)) - 1.007824 # calculate the exact molecular weigth 
+    mw_nH2.append(mw_nH) # create a list of exact molecular weigth 
+    
+    mw_pH = Descriptors.ExactMolWt(Chem.MolFromSmiles(mol)) + 1.007824 # calculate the exact molecular weigth 
+    mw_pH2.append(mw_pH) # create a list of exact molecular weigth 
+    
+    mw_pNa = Descriptors.ExactMolWt(Chem.MolFromSmiles(mol)) + 22.98977 # calculate the exact molecular weigth plus Na
+    mw_pNa2.append(mw_pNa) # create a list of exact molecular weigth 
+    
+    mw_pK = Descriptors.ExactMolWt(Chem.MolFromSmiles(mol)) + 38.96370 # calculate the exact molecular weigth plus K
+    mw_pK2.append(mw_pK) # create a list of exact molecular weigth 
+    
+    m1 = Chem.MolToInchi(Chem.MolFromSmiles(mol)) # produce the INCHI formula
+    m11.append(m1) # create a list of INCHI formula
+    
+merged_df['MolFormula'] = mform      # include the newly created lists into the DataFrame
+merged_df['Inchi'] = m11
+merged_df['MolWeight'] = mw2
+merged_df['MolWeight-1H'] = mw_nH2
+merged_df['MolWeight+1H'] = mw_pH2
+merged_df['MolWeight+Na'] = mw_pNa2
+merged_df['MolWeight+K'] = mw_pK2
+
+# save .CSV file with the datafile2 (extended version)
+merged_df.to_csv(Project + '_'+ Target +'_extended.csv')
+print(f"A new CSV file was saved with all the structures in both databases with additional valuable information, to list: Molecular Formula, Inchi code, Molecular Weight, expected m/z values for [M-H]-, [M+H]+, [M+Na]+, and [M+K]+.")
 ```
 
 
