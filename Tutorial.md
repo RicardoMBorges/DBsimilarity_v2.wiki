@@ -25,7 +25,7 @@ Project = last_folder
 ```
 
 ### Reading the input file with data (the database)
-Users have 2 main options:
+Users have 2 main situations:
 1. Work with a unique list of compounds
 * This would be the case for a visualization of the chemical space of a list of structures.
 ```# Read the list of compounds to test
@@ -93,3 +93,45 @@ df_Name_index2.to_csv('Lotus_name_index_annotation.csv', sep=";",index=False)
 print(f"A new CSV file was saved for indexing InchiKey structures to compound name according to.")
 ```
 
+### Combine different lists of compounds
+* This part only needs to be done if the user is working with 2 lists of compounds where they will be combined and compared (situation #2)
+```
+def merge_dataframes(df_list, key_column):
+    # Merge the dataframes using pivot_table
+    merged_df = pd.concat(df_list, axis=0, ignore_index=True)
+    merged_df = merged_df.pivot_table(index=key_column, aggfunc='first').reset_index()
+    # Create the additional columns
+    for i, df in enumerate(df_list):
+        col_name = f"additional_column_{i+1}"
+        merged_df[col_name] = merged_df[key_column].isin(df[key_column]).astype(int)
+    # Fill missing values with 0
+    merged_df = merged_df.fillna(0)
+
+    return merged_df
+
+# Combine both dataframes
+merged_df = merge_dataframes([df_target,df_ChEMBL], 'InchiKey')
+df_Interest = merged_df.loc[merged_df['additional_column_1'] & merged_df['additional_column_2'] == 1]
+print(f"Size of the merged structure databases: df_target + df_ChEMBL ({df_target.shape[0]+df_ChEMBL.shape[0]}) = {merged_df.shape[0]}")
+print(f"Size of the original structure database to study: {df_target.shape[0]}")
+print(f"Size of the ChEMBL structure database used as seed for compounds of interest: {df_ChEMBL.shape[0]}")
+print(f"How many compounds can be promptly identified as compounds of interest (co-occurring in both databases): {df_Interest.shape[0]}")
+```
+
+
+
+```
+
+```
+
+
+
+```
+
+```
+
+
+
+```
+
+```
