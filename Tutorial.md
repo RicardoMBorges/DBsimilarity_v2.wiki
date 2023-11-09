@@ -57,7 +57,7 @@ print(f"Number of compounds from CHEMBL: {df_ChEMBL.shape}")
 %cd .. # This will navigate to the upper directory 
 ```
 
-### Optional: trace back compound names from Lotus DB
+### Optional: Trace back compound names from Lotus DB
 * In our case, the main source of compounds is Lotus DB and the list of compound filtered for the targeted taxon is downloaded as a CSV file and it has no compound name, but other valuable information. The compound names can be retrieved from the "LOTUS_2021_03_simple_extended.csv" file. 
 The next cell presents how this is done.
 
