@@ -263,3 +263,152 @@ df_NMRfilter = df_NMRfilter.rename(columns={'lotus_id': 'Mol_ID'})
 df_NMRfilter.to_csv('candidates.csv', sep=";",index=False)
 ```
 
+### Running the similarity
+
+```
+# create the column 'Molecules' with the structures for each SMILES entree at the column 'SMILES_parent'
+PandasTools.AddMoleculeColumnToFrame(merged_df,'SMILES','Molecule',includeFingerprints=True)
+print([str(x) for x in  merged_df.columns])
+
+merged_df2 = merged_df
+
+# Function to calculate Morgan fingerprint
+def get_morgan_fingerprint(mol):
+    return Chem.GetMorganFingerprintAsBitVect(mol, 2)
+
+# Produce a hashed Morgan fingerprint for each molecule
+merged_df2['mfp2'] = merged_df2['Molecule'].apply(get_morgan_fingerprint)
+
+# Function to calculate similarity between Morgan fingerprints
+def calculate_similarity(fp1, fp2):
+    return DataStructs.DiceSimilarity(fp1, fp2)
+
+# One can compare the similarity between every possible pairs of molecules in the list
+# This takes time to run
+for r in merged_df2.index:
+    colname = merged_df.at[r, 'InchiKey']
+    merged_df2[colname] = merged_df2['mfp2'].apply(lambda x: calculate_similarity(x, merged_df2.at[r, 'mfp2']))
+
+Mol_ID_values = merged_df2.loc[:,"InchiKey"]
+Mol_ID_values # visualization
+
+# The table of similarity. Note the diagonal (=1)
+Mol_ID_values_list = Mol_ID_values.tolist()
+simTable = merged_df2[[*Mol_ID_values_list]] # simTable
+simTable2 = simTable.iloc[:(len(Mol_ID_values_list))]
+simTable2.head(2)
+
+print(f"SimTablet2 is the square matrix (with a diagonal = 1, {simTable2.shape}) with all the similarities calculated between every pair of structures.")
+```
+
+* Calculate the correlation matrix and reshape it into 3 columns
+   The parameter Corr_Threshold can be modified be the user as needed. The default is 0.85 to filter only similarity values over 0.85.
+```
+Corr_Threshold = 0.85
+
+# calculate the correlation matrix and reshape into 3 columns
+simTable2_corr = simTable2.corr().stack().reset_index()
+
+# rename the column headers
+simTable2_corr.columns = ['SOURCE', 'TARGET', 'CORRELATION']
+
+# create a mask to identify rows with duplicate features
+mask_dups = (simTable2_corr[['SOURCE', 'TARGET']].apply(frozenset, axis=1).duplicated()) | (simTable2_corr['SOURCE']==simTable2_corr['TARGET']) 
+
+# apply the mask to clean the correlation dataframe
+simTable2_corr2 = simTable2_corr[~mask_dups]
+simTable2_corr2
+
+# Keep only correlation over a threshold and remove self correlation (cor(A,A)=1)
+links_filtered=simTable2_corr2.loc[ (simTable2_corr2['CORRELATION'] > Corr_Threshold) & (simTable2_corr2['SOURCE'] != simTable2_corr2['TARGET']) ]
+ 
+# Build your graph
+G=nx.from_pandas_edgelist(links_filtered, 'SOURCE', 'TARGET')
+nx.from_pandas_edgelist(links_filtered, 'SOURCE', 'TARGET')
+links_filtered.head(3)
+
+# Plot the network:
+#nx.draw(G, with_labels=True, node_color='orange', node_size=400, edge_color='black', linewidths=1, font_size=15)
+
+# save .CSV file (3 columns file) with the network for e.g. Cytoscape
+links_filtered.to_csv(Project + '_DB_compounds_Similarity_'+ str(Corr_Threshold) +'.csv', sep=";", index=False)
+print(f"Done! Now that we have saved the similarity table as a 'Source', 'Target', and 'Interaction' (3 column) table with {len(Mol_ID_values.index)} rows.")
+```
+
+### Filtering only similarity networks that has compounds from the target list of compounds
+```
+# Filter links_filtered based on the 'InchiKey' column in df_target
+filtered_links_Target = links_filtered[links_filtered['SOURCE'].isin(df_target['InchiKey']) |
+                                links_filtered['TARGET'].isin(df_target['InchiKey'])]
+
+# save .CSV file (3 columns file) with the network for e.g. Cytoscape
+filtered_links_Target.to_csv(Project + '_filtered_links_Target_'+ str(Corr_Threshold) +'.csv', sep=";", index=False)
+print(f"Done! Now that we have saved the similarity table with compounds that are present in the {Project} database.")
+```
+
+
+### Add value for the compounds/taxon by adding Drug Indication for similar compounds
+
+```
+compounds_similar_source = df_ChEMBL.merge(filtered_links_Target,left_on='InchiKey',right_on='SOURCE',how='inner')
+
+# Merge with 'TARGET' column from filtered_links_Target
+compounds_similar_target = df_ChEMBL.merge(filtered_links_Target,left_on='InchiKey',right_on='TARGET',how='inner')
+# Concatenate the two DataFrames
+Compounds_similar = pd.concat([compounds_similar_source, compounds_similar_target], ignore_index=True)
+# Drop the redundant 'SOURCE' and 'TARGET' columns
+Compounds_similar = Compounds_similar.drop(columns=['SOURCE', 'TARGET', 'CORRELATION'])
+# Filter and delete rows with repeating 'molecule_chembl_id'
+Compounds_similar = Compounds_similar[~Compounds_similar['molecule_chembl_id'].duplicated()]
+
+print(f"Number of compounds similar to those in TARGET {Compounds_similar.shape}")
+
+# Merge the DataFrames based on 'molecule_chembl_id' column
+Efo_Terms = Drug_indication.merge(Compounds_similar, on='molecule_chembl_id', how='inner')
+print(Efo_Terms.shape)
+Efo_Terms.head(1)
+
+Efo_Compounds = Efo_Terms[["EFO Terms","Parent Molecule Name"]]
+Efo_Compounds.to_csv(Project + '_Efo_Compounds.csv', sep=";", index=False)
+print(f"Done! Now that we have saved the Efo Term Compounds table with compounds that are similar to the expected compounds.")
+```
+
+
+
+### Plot a Word Cloud for the Drug Indications based on ChEMBL compounds that are similar to those from the target list
+* This can promptly help with bioactivity dereplication
+```
+from collections import Counter
+
+# Filter out None values from 'efo_term' column
+Efo_Compounds = Efo_Compounds.dropna(subset=['EFO Terms'])
+
+# Count the occurrences of each string in 'efo_terms' column
+efo_counts = Counter(Efo_Compounds['EFO Terms'])
+
+# Word Cloud for 'efo_term'
+plt.figure(figsize=(10, 6))
+wordcloud = WordCloud(width=800, height=400, background_color='white').generate_from_frequencies(efo_counts)
+plt.imshow(wordcloud, interpolation='bilinear')
+plt.axis('off')
+plt.title('Word Cloud for EFO Terms')
+# Save the image with high resolution
+plt.savefig('Word_Cloud_for_EFO_Terms_for_SIMILAR_Drugs.png', dpi=300)
+plt.show()
+
+
+```
+
+
+
+
+```
+
+```
+
+
+
+
+```
+
+```
