@@ -43,7 +43,20 @@ print(f"List of compounds to be used for this study is now uploaded. It´s size:
 ```
 
 2. Work with 2 lists of compounds where they will be combined and compared
-* This would be the case for where one list of structures is the target (under study) and the other list has valuable information the user might want to find in the target list.
+* This would be the case where one list of structures is the target (under study) and the other list has valuable information the user might want to find in the target list. In this example, the informative list is a ChEMBL derived CSV file and it is saved in the directory "Structure_Similarity_Chemoinformatics-main/CHEMBL"
+
+```# Define the list of compounds of INTEREST
+Filter = "Approved_drugs_small_NP_smiles"
+%cd ../../Structure_Similarity_Chemoinformatics-main/CHEMBL
+df_ChEMBL = pd.read_csv(Filter+".csv")
+os.chdir(current_directory)
+print(f"Number of compounds from CHEMBL: {df_ChEMBL.shape}")
+```
+
+```
+%cd .. # This will navigate to the upper directory 
+```
+
 
 ```# Download the Lotus database (see: )
 df_lotus = pd.read_csv('../../Structure_Similarity_Chemoinformatics-main/Lotus_full/LOTUS_2021_03_simple_extended.csv', sep = ',')
@@ -59,3 +72,4 @@ df_Name_index2.rename(columns={"name":"name_lotus"},inplace=True)
 df_Name_index2.to_csv('Lotus_name_index_annotation.csv', sep=";",index=False)
 print(f"A new CSV file was saved for indexing InchiKey structures to compound name according to.")
 ```
+
