@@ -24,6 +24,11 @@ last_folder = os.path.basename(current_directory)
 Project = last_folder
 ```
 
+Tip: 
+```
+%pwd .. # This will bring the current path where the current notebook is 
+```
+
 ### Reading the input file with data (the database)
 Users have 2 main situations:
 1. Work with a unique list of compounds
@@ -70,6 +75,7 @@ df_ChEMBL['InchiKey'] = m22
 df_ChEMBL.to_csv('Approved_drugs_small_NP_smiles.csv', sep=";",index=False)
 print(f"A new CSV file was saved for indexing data from Approved_drugs_small_NP_smiles.")
 ```
+
 Tip: 
 ```
 %cd .. # This will navigate to the upper directory 
