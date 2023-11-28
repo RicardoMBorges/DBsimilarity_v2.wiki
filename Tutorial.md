@@ -9,7 +9,7 @@
 
 * the files [run.bat] or [run.sh] will create a dedicated environment and install all required dependencies. Once installed, the next time users run the files [run.bat] or [run.sh], it will not re-install but rather open the Jupyter Notebook
 
-Users must run [run.bat] or [run.sh] to open the Jupyter Notebook
+4. Users must run [run.bat] or [run.sh] to open the Jupyter Notebook
 
 ### Each project has its own directory
 
