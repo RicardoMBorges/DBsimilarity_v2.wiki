@@ -1,15 +1,29 @@
 ### Installation
 1. Users must install Python-3.11.6
 
-2. Download files [run.bat] for Windows and [run.sh] for Linux, and [requirements.txt]
+##### For Windows:
+2. Download files [run.bat], and [requirements.txt]
 
 ...and save those files inside the directory intended to be used for DBsimilarity (e.g. C:\Users\user\Documents\DBsimilarity)
 
-3. Double-click the file run.bat (for Windows) or run.sh (for Linux)
+3. Double-click the file run.bat (for Windows)
 
-* the files [run.bat] or [run.sh] will create a dedicated environment and install all required dependencies. Once installed, the next time users run the files [run.bat] or [run.sh], it will not re-install but rather open the Jupyter Notebook
+* the files [run.bat] will create a dedicated environment and install all required dependencies. Once installed, the next time users run the files [run.bat], it will not re-install but rather open the Jupyter Notebook
 
-4. Users must run [run.bat] or [run.sh] to open the Jupyter Notebook
+4. Users must run [run.bat] to open the Jupyter Notebook
+
+
+##### For Linux:
+2. Instalation and use must be done from the Teminal
+
+`cd directory_intended_for_DBsimilarity`
+
+`dos2unix run.sh`
+
+`chmod +x run.sh`
+
+`./run.sh`
+
 
 ### Each project has its own directory
 
