@@ -7,6 +7,10 @@ Download files [run.bat] for Windows and [run.sh] for Linux, and [requirements.t
 
 * Double-click the file run.bat (for Windows) or run.sh (for Linux)
 
+* the files [run.bat] or [run.sh] will create a dedicated environment and install all required dependencies. Once installed, the next time users run the files [run.bat] or [run.sh], it will not re-install but rather open the Jupyter Notebook
+
+Users must run [run.bat] or [run.sh] to open the Jupyter Notebook
+
 ### Each project has its own directory
 
 Each Project will have its own directory and (we find that) it´s easier to have the target compound list as the same name as the Project.
