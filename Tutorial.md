@@ -1,10 +1,9 @@
-### Import Required Dependencies
+### Installation
+* Users must install Python-3.11.6
+
 Download files [run.bat] for Windows and [run.sh] for Linux, and [requirements.txt]
 
 ...and save those files inside the directory intended to be used for DBsimilarity (e.g. C:\Users\user\Documents\DBsimilarity)
-
-### Installation
-* Users must install Python-3.11.6
 
 * Double-click the file run.bat (for Windows) or run.sh (for Linux)
 
