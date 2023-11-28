@@ -1,21 +1,18 @@
 ### Import Required Dependencies
-All library must be installed (...)
-* numpy
-* pandas
-* seaborn
-* plotly
-* matplotlib
-* networkx
-* glob
-* os
-* rdkit
-* chembl_webresource_client (not in use)
-* mordred 
+Download files [run.bat] for Windows and [run.sh] for Linux, and [requirements.txt]
 
+...and save those files inside the directory intended to be used for DBsimilarity (e.g. C:\Users\user\Documents\DBsimilarity)
+
+### Installation
+* Users must install Python-3.11.6
+
+* Double-click the file run.bat (for Windows) or run.sh (for Linux)
 
 ### Each project has its own directory
 
 Each Project will have its own directory and (we find that) it´s easier to have the target compound list as the same name as the Project.
+![image](https://github.com/RicardoMBorges/DBsimilarity_v2/assets/15653685/59534dd0-7d9d-4f26-98ae-f0ef647c4d9d)
+
 This cell will get the path for the chosen Project, and select the directory's name as a variable "Project" to be used as part of the filenames for producing files. 
 ```# Get the current working directory
 current_directory = %pwd
