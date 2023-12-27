@@ -262,6 +262,22 @@ df_NPclassifier0 = merged_df[["InchiKey","SMILES"]]
 df_NPclassifier0.to_csv(Project + '_for_NPClassifier.csv', index = False)
 ```
 
+### Plot occurrence of classifications from NPclassifier
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+Category = 'pathway_results'
+
+# Count the frequency of each class
+class_counts = df_NPclassifier_data[Category].value_counts()
+
+# Creating a bar plot for class distribution
+plt.figure(figsize=(10, 10))
+sns.barplot(x=class_counts.values, y=class_counts.index, palette="viridis")
+plt.title(f'Distribution of {Category} in the Dataset')
+plt.xlabel('Frequency')
+plt.ylabel('Class')
+plt.show()
 * Compound annotation (Level MS1) on MZMine (https://www.nature.com/articles/s41587-023-01690-2)
 ```
 # Create the Custom database for MZMine MS1 match
