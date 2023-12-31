@@ -267,6 +267,8 @@ df_NPclassifier0.to_csv(Project + '_for_NPClassifier.csv', index = False)
 import matplotlib.pyplot as plt
 import seaborn as sns
 
+df_NPclassifier_data = pd.read_csv("NPCLASSIFIER.tsv", sep=";")
+
 Category = 'pathway_results'
 
 # Count the frequency of each class
@@ -279,6 +281,77 @@ plt.title(f'Distribution of {Category} in the Dataset')
 plt.xlabel('Frequency')
 plt.ylabel('Class')
 plt.show()
+```
+
+##### Plot occurrence of classifications from NPclassifier
+```
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+Category = 'pathway_results'
+
+# Count the frequency of each class
+class_counts = df_NPclassifier_data[Category].value_counts()
+
+# Creating a bar plot for class distribution
+plt.figure(figsize=(10, 10))
+sns.barplot(x=class_counts.values, y=class_counts.index, palette="viridis")
+plt.title(f'Distribution of {Category} in the Dataset')
+plt.xlabel('Frequency')
+plt.ylabel('Class')
+plt.show()
+```
+
+##### Plot interactive scatterplot with occurrence of two categories from NPclassifier
+```
+import plotly.express as px
+import numpy as np
+# Assuming 'scatter_data' is already prepared as before
+scatter_data = df_NPclassifier_data.groupby(['class_results', 'superclass_results', 'pathway_results']).size().reset_index(name='count')
+scatter_data['log_count'] = np.log1p(scatter_data['count'])
+
+# Creating an interactive scatter plot with Plotly
+fig = px.scatter(scatter_data, x='pathway_results', y='class_results', size='log_count',
+                 hover_data=[ 'superclass_results'],  # Additional details to show on hover
+                 title='Interactive Scatter Plot with Spot Sizes Representing Occurrences')
+
+# Adjusting layout
+fig.update_layout(xaxis_title='Class Results',
+                  yaxis_title='Pathway Results',
+                  xaxis_tickangle=-45)
+
+# Show the plot
+fig.show()
+```
+
+##### Plot Sunburst plot with occurrence of categories from NPclassifier
+```
+import plotly.express as px
+
+# Preparing the data for the Sunburst plot
+sunburst_data = df_NPclassifier_data.groupby(['pathway_results', 'superclass_results', 'class_results']).size().reset_index(name='count')
+
+# Creating a Sunburst plot
+fig = px.sunburst(sunburst_data, path=['pathway_results', 'superclass_results', 'class_results'], values='count',
+                  title='Sunburst Chart of Pathway, Superclass, and Class')
+
+# Show the plot
+fig.show()
+```
+
+##### Plot clustering "circular plot" with occurrence of categories from NPclassifier
+```
+import plotly.express as px
+
+# Assuming 'data_cleaned' is prepared as before
+circular_packing_data = df_NPclassifier_data.groupby(['pathway_results', 'superclass_results', 'class_results']).size().reset_index(name='count')
+
+# Creating a circular packing plot
+fig = px.treemap(circular_packing_data, path=['pathway_results', 'superclass_results', 'class_results'], values='count',
+                 title='Circular Packing Chart of Pathway, Superclass, and Class')
+
+# Show the plot
+fig.show()
 ```
 
 * Compound annotation (Level MS1) on MZMine (https://www.nature.com/articles/s41587-023-01690-2)
